@@ -1,0 +1,114 @@
+# Sports Person Tracking System Configuration
+seed: 42
+
+logging:
+  level: "INFO"  # DEBUG | INFO | WARNING | ERROR
+
+device: "auto"   # auto | cuda | mps | cpu
+fp16: true       # Use FP16 half precision on CUDA GPUs
+
+video:
+  frame_skip: 1          # Process every N-th frame (1 = no skipping)
+  threaded_reader: true  # Background thread for decoding frames
+  queue_size: 32         # Max buffered frames in threaded reader
+  resize_width: null     # Optional target width (preserves aspect ratio), e.g., 1280
+  max_frames: null       # Optional cap on frames processed (useful for quick tests)
+
+detector:
+  model_path: "yolo11m.pt"  # yolov8n/s/m/l/x.pt or yolo11n/s/m/l/x.pt
+  conf_thresh: 0.15         # Base detection threshold passed to YOLO (captures low-conf for Stage 2)
+  iou_thresh: 0.45          # NMS IoU threshold
+  imgsz: 640                # Inference image size
+  batch_size: 1             # Batch size for offline batch inference
+  classes: [0]              # COCO class 0 = person
+  min_box_width: 14         # Filter tiny spectator / noise boxes (pixels)
+  min_box_height: 28
+  max_box_area_ratio: 0.45  # Filter boxes covering >45% of frame
+  min_aspect_ratio: 0.15    # Min width / height
+  max_aspect_ratio: 1.60    # Max width / height
+  roi_polygon: null         # Optional list of [x, y] points (normalized 0..1 or pixels)
+
+reid:
+  enabled: true
+  backbone: "resnet50"
+  pretrained: true
+  weights_path: null        # Optional path to fine-tuned ResNet50 weights (.pt)
+  input_size: [256, 128]    # [height, width]
+  batch_size: 32
+  gallery_size: 30          # Number of recent embeddings stored per track
+  ema_alpha: 0.90           # Weight on previous EMA embedding
+  min_conf_for_update: 0.50 # Skip embedding update below this confidence
+  max_occlusion_iou: 0.45   # Skip embedding update if IoU with another detection exceeds this
+
+kalman:
+  std_weight_position: 0.05
+  std_weight_velocity: 0.00625
+
+tracker:
+  high_conf_thresh: 0.50    # Stage 1 detection confidence threshold
+  low_conf_thresh: 0.15     # Stage 2 minimum confidence threshold
+  max_age: 60               # Frames to keep LOST tracks for Re-ID recovery
+  min_hits: 3               # Consecutive hits before a TENTATIVE track is CONFIRMED
+  iou_weight: 0.50          # Weight of IoU distance in Stage 1 fused cost
+  appearance_weight: 0.50   # Weight of cosine distance in Stage 1 fused cost
+  stage1_cost_thresh: 0.70  # Max fused cost for Stage 1 match
+  stage2_iou_thresh: 0.30   # Minimum IoU for Stage 2 low-confidence match
+  lost_reid_thresh: 0.35    # Max cosine distance for recovering LOST tracks
+  gating_iou_thresh: 0.10   # Hard IoU gate for Stage 1 fused cost
+  scene_cut_detection: true
+  scene_cut_hist_thresh: 0.55  # Bhattacharyya distance threshold (0..1)
+  scene_cut_mode: "soft"    # "soft" (mark active tracks LOST) | "hard" (clear all tracks)
+
+camera_motion:
+  enabled: true
+  method: "orb"             # "orb" (fast, robust) | "ecc" (dense subpixel)
+  downscale: 0.5
+  max_features: 500
+  ransac_reproj_thresh: 3.0
+  ecc_iterations: 30
+  ecc_eps: 0.0001
+  mask_detections: true     # Exclude detected player boxes from background motion estimation
+
+team_classifier:
+  enabled: false            # Enabled automatically via --teams 2 or 3
+  num_teams: 2              # 2 (teams) or 3 (2 teams + referee)
+  color_space: "lab"        # "lab" | "hsv"
+  torso_y_range: [0.20, 0.55]
+  torso_x_range: [0.25, 0.75]
+  fit_warmup_frames: 15
+  refit_interval: 60
+  min_samples_to_fit: 10
+
+analytics:
+  field_preset: null        # football | basketball | tennis | kabaddi | cricket | null
+  src_points: null          # Optional 4 pixel points [[x1,y1], [x2,y2], [x3,y3], [x4,y4]]
+  dst_points: null          # Optional 4 meter points [[x1,y1], [x2,y2], [x3,y3], [x4,y4]]
+  min_speed_ms: 0.20        # Ignore sub-jitter movement below this speed (m/s)
+  max_human_speed_ms: 12.5  # Clamp outlier jumps above ~45 km/h
+  heatmap_sigma: 15.0
+  heatmap_resolution: [360, 640]  # [height, width]
+  minimap:
+    enabled: false
+    width: 360
+    height: 220
+
+visualization:
+  trail_length: 30
+  box_thickness: 2
+  font_scale: 0.55
+  show_conf: true
+  show_team: true
+  show_speed: true
+  show_fps: true
+  show_trails: true
+  show_roi: true
+
+output:
+  dir: "output"
+  save_video: true
+  save_csv: true
+  save_mot: true
+  save_json: true
+  save_heatmaps: true
+  max_individual_heatmaps: 50
+  video_codec: "mp4v"

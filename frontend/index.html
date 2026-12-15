@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Person Tracking &amp; Analytics</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SportsTracker AI</div>
+          <div class="brand-sub">YOLO11 · ByteTrack · Re-ID</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-dot"></span>
+          <span>Home Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="upload">
+          <span class="nav-dot"></span>
+          <span>Upload &amp; Configure</span>
+        </button>
+        <button class="nav-item" data-view="processing">
+          <span class="nav-dot"></span>
+          <span>Processing Monitor</span>
+        </button>
+        <button class="nav-item" data-view="results">
+          <span class="nav-dot"></span>
+          <span>Results Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="downloads">
+          <span class="nav-dot"></span>
+          <span>Download Center</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="hw-badge" id="hw-badge">
+          <span class="pulse-dot"></span>
+          <span id="hw-badge-text">Checking runtime...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+      <span class="mobile-title">Sports Person Tracking &amp; Analytics</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <!-- VIEW 1: HOME DASHBOARD -->
+      <section class="view active" id="view-home">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow">AI COMPUTER VISION PIPELINE</div>
+            <h1>Sports Person Tracking &amp; Analytics</h1>
+            <p>
+              End-to-end player detection, multi-object tracking, ResNet50 Re-Identification,
+              ORB camera motion compensation, and jersey team clustering powered by your
+              YOLO11 + ByteTrack engine.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="hero-upload-btn">
+                Upload Video
+              </button>
+              <button class="btn btn-secondary" id="hero-refresh-btn">
+                Refresh Jobs
+              </button>
+            </div>
+          </div>
+          <div class="hero-pipeline-pills">
+            <span class="tech-pill">YOLO11 Person Detection</span>
+            <span class="tech-pill">ByteTrack 2-Stage Association</span>
+            <span class="tech-pill">ResNet50 Re-ID (2048-d)</span>
+            <span class="tech-pill">Kalman + ORB CMC</span>
+            <span class="tech-pill">KMeans Team Clustering</span>
+            <span class="tech-pill">Spatial Heatmaps &amp; MOT</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Jobs</div>
+            <div class="kpi-value" id="stat-total-jobs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Completed Runs</div>
+            <div class="kpi-value accent-green" id="stat-completed-jobs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unique IDs Tracked</div>
+            <div class="kpi-value accent-cyan" id="stat-total-players">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Frames Processed</div>
+            <div class="kpi-value" id="stat-total-frames">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Recent Processing Jobs</h2>
+              <p class="panel-sub">Reopen completed tracking reports, heatmaps, and downloads at any time.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Video File</th>
+                  <th>Sport</th>
+                  <th>Status</th>
+                  <th>Frames</th>
+                  <th>Unique IDs</th>
+                  <th>Uploaded</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-jobs-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">No processing jobs yet. Upload a sports video to begin.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VIDEO UPLOAD & PROCESSING CONFIGURATION -->
+      <section class="view" id="view-upload">
+        <div class="page-head">
+          <div>
+            <h1>Upload Video &amp; Configure Tracking</h1>
+            <p>Upload match footage, inspect video metadata, choose sport settings, and launch AI tracking.</p>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <!-- Upload Column -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2>1. Video Upload</h2>
+              <span class="badge badge-muted" id="allowed-formats-badge">MP4 · AVI · MOV · MKV · WEBM</span>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload sports video">
+              <input type="file" id="video-file-input" accept=".mp4,.avi,.mov,.mkv,.webm,video/*" hidden />
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div class="dropzone-title">Drag &amp; drop a sports video here</div>
+              <div class="dropzone-sub">or click to browse local files (max <span id="max-upload-mb">500</span> MB)</div>
+              <button type="button" class="btn btn-secondary btn-sm" id="browse-file-btn">Browse Files</button>
+            </div>
+
+            <div class="upload-progress-wrap hidden" id="upload-progress-wrap">
+              <div class="progress-label-row">
+                <span id="upload-status-label">Uploading video...</span>
+                <span id="upload-percent-label">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="upload-progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="alert alert-error hidden" id="upload-error-box"></div>
+            <div class="alert alert-success hidden" id="upload-success-box"></div>
+
+            <div class="file-meta-card hidden" id="uploaded-meta-card">
+              <div class="meta-grid">
+                <div><span class="meta-k">Filename</span><strong id="meta-filename">-</strong></div>
+                <div><span class="meta-k">File Size</span><strong id="meta-filesize">-</strong></div>
+                <div><span class="meta-k">Format</span><strong id="meta-format">-</strong></div>
+                <div><span class="meta-k">Resolution</span><strong id="meta-resolution">-</strong></div>
+                <div><span class="meta-k">Source FPS</span><strong id="meta-fps">-</strong></div>
+                <div><span class="meta-k">Duration</span><strong id="meta-duration">-</strong></div>
+              </div>
+              <div class="video-preview-box">
+                <video id="upload-preview-video" controls preload="metadata"></video>
+              </div>
+            </div>
+          </div>
+
+          <!-- Configuration Column -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2>2. Processing Configuration</h2>
+              <span class="badge badge-accent">Real Pipeline Settings</span>
+            </div>
+
+            <form id="config-form" class="config-form">
+              <div class="form-group">
+                <label>Sport</label>
+                <div class="sport-grid" id="sport-selector">
+                  <button type="button" class="sport-chip" data-sport="cricket">Cricket</button>
+                  <button type="button" class="sport-chip active" data-sport="football">Football / Soccer</button>
+                  <button type="button" class="sport-chip" data-sport="basketball">Basketball</button>
+                  <button type="button" class="sport-chip" data-sport="tennis">Tennis</button>
+                  <button type="button" class="sport-chip" data-sport="kabaddi">Kabaddi</button>
+                  <button type="button" class="sport-chip" data-sport="general">General Sports</button>
+                </div>
+                <small class="form-hint" id="sport-note">
+                  Applies field preset metadata to tracking analytics; player tracking works across all sports.
+                </small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-model">YOLO Detection Model</label>
+                  <select id="cfg-model">
+                    <option value="yolo11n.pt">yolo11n.pt (Fastest)</option>
+                    <option value="yolo11s.pt">yolo11s.pt (Balanced Fast)</option>
+                    <option value="yolo11m.pt" selected>yolo11m.pt (Recommended)</option>
+                    <option value="yolo11l.pt">yolo11l.pt (High Accuracy)</option>
+                    <option value="yolo11x.pt">yolo11x.pt (Maximum Accuracy)</option>
+                    <option value="yolov8n.pt">yolov8n.pt</option>
+                    <option value="yolov8s.pt">yolov8s.pt</option>
+                    <option value="yolov8m.pt">yolov8m.pt</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="cfg-device">Compute Device</label>
+                  <select id="cfg-device">
+                    <option value="auto" selected>Auto Select</option>
+                    <option value="cpu">CPU</option>
+                    <option value="cuda" id="opt-cuda">CUDA GPU</option>
+                  </select>
+                  <small class="form-hint" id="device-hint"></small>
+                </div>
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <div>
+                    <strong>ResNet50 Re-Identification (Re-ID)</strong>
+                    <span>Keeps player IDs consistent across occlusions &amp; re-entries</span>
+                  </div>
+                  <input type="checkbox" id="cfg-reid" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <div>
+                    <strong>Camera Motion Compensation (ORB)</strong>
+                    <span>Compensates panning/tilting broadcast cameras</span>
+                  </div>
+                  <input type="checkbox" id="cfg-cmc" checked />
+                </label>
+
+                <label class="toggle-item">
+                  <div>
+                    <strong>Team Jersey Colour Classification</strong>
+                    <span>Clusters player torso colours via KMeans</span>
+                  </div>
+                  <input type="checkbox" id="cfg-teams-enabled" />
+                </label>
+              </div>
+
+              <div class="form-group hidden" id="num-teams-group">
+                <label for="cfg-num-teams">Number of Team Clusters</label>
+                <select id="cfg-num-teams">
+                  <option value="2" selected>2 Teams</option>
+                  <option value="3">3 Clusters (2 Teams + Referee)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <div class="slider-head">
+                  <label for="cfg-conf">Detection Confidence Threshold</label>
+                  <span class="mono-pill" id="cfg-conf-val">0.25</span>
+                </div>
+                <input type="range" id="cfg-conf" min="0.05" max="0.80" step="0.05" value="0.25" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-frame-skip">Frame Skip</label>
+                  <select id="cfg-frame-skip">
+                    <option value="1" selected>1 (Every frame)</option>
+                    <option value="2">2 (2x faster)</option>
+                    <option value="3">3 (3x faster)</option>
+                    <option value="4">4 (4x faster)</option>
+                    <option value="5">5 (5x faster)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="cfg-resize">Resize Width</label>
+                  <select id="cfg-resize">
+                    <option value="">Original Resolution</option>
+                    <option value="640">640 px (Fast CPU)</option>
+                    <option value="960">960 px (Balanced)</option>
+                    <option value="1280">1280 px (HD)</option>
+                    <option value="1920">1920 px (Full HD)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-max-frames">Max Frames Limit (Optional)</label>
+                <input type="number" id="cfg-max-frames" min="1" max="100000" placeholder="Leave blank to process full video" />
+                <small class="form-hint">Helpful on CPU for quick previews (e.g., 150 frames).</small>
+              </div>
+
+              <div class="alert alert-error hidden" id="process-error-box"></div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="start-processing-btn" disabled>
+                Start Processing
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIVE PROCESSING MONITOR -->
+      <section class="view" id="view-processing">
+        <div class="page-head">
+          <div>
+            <h1>Processing Monitor</h1>
+            <p>Live progress from the background YOLO11 + ByteTrack + ResNet50 tracking worker.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-danger" id="cancel-job-btn" disabled>Cancel Processing</button>
+            <button class="btn btn-primary hidden" id="goto-results-btn">Open Results Dashboard</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="proc-status-bar">
+            <div>
+              <div class="meta-k">Active Job</div>
+              <div class="proc-filename" id="proc-filename">No active job selected</div>
+              <div class="proc-sub" id="proc-job-meta">-</div>
+            </div>
+            <span class="status-pill status-uploaded" id="proc-status-pill">idle</span>
+          </div>
+
+          <div class="progress-label-row">
+            <span id="proc-stage-label">Waiting to start...</span>
+            <span class="mono-pill" id="proc-percent-label">0%</span>
+          </div>
+          <div class="progress-track progress-lg">
+            <div class="progress-fill" id="proc-progress-bar" style="width: 0%"></div>
+          </div>
+
+          <div class="kpi-grid mt-24">
+            <div class="kpi-card">
+              <div class="kpi-label">Frames Processed</div>
+              <div class="kpi-value" id="proc-frames">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Processing FPS</div>
+              <div class="kpi-value accent-green" id="proc-fps">0.0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Frame Tracks</div>
+              <div class="kpi-value accent-cyan" id="proc-active-tracks">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unique Tracked IDs</div>
+              <div class="kpi-value" id="proc-unique-players">0</div>
+            </div>
+          </div>
+
+          <div class="alert alert-error hidden mt-24" id="proc-error-box"></div>
+          <div class="alert alert-success hidden mt-24" id="proc-success-box"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RESULTS DASHBOARD -->
+      <section class="view" id="view-results">
+        <div class="page-head">
+          <div>
+            <h1>Results &amp; Analytics Dashboard</h1>
+            <p id="res-subtitle">Select a completed job to inspect annotated video, trajectories, and heatmaps.</p>
+          </div>
+          <div class="head-actions">
+            <select id="results-job-select" class="compact-select"></select>
+            <button class="btn btn-primary" id="res-goto-downloads-btn">Download Center</button>
+          </div>
+        </div>
+
+        <div id="results-empty-state" class="panel empty-state">
+          <h2>No Completed Job Selected</h2>
+          <p>Process a sports video or select an existing completed job from the Home Dashboard.</p>
+        </div>
+
+        <div id="results-content" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Unique IDs</div>
+              <div class="kpi-value accent-cyan" id="res-unique-ids">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Frames Processed</div>
+              <div class="kpi-value" id="res-frames">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Processing FPS</div>
+              <div class="kpi-value accent-green" id="res-fps">0.0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Detections</div>
+              <div class="kpi-value" id="res-detections">0</div>
+            </div>
+          </div>
+
+          <div class="results-top-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Annotated Output Video</h2>
+                <span class="badge badge-accent" id="res-sport-badge">-</span>
+              </div>
+              <div class="video-player-wrap">
+                <video id="res-video-player" controls playsinline preload="metadata"></video>
+              </div>
+              <p class="form-hint mt-12">
+                Displays bounding boxes, stable track IDs, movement trails, team colours (when enabled), and speed overlay.
+              </p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Active Players Over Time</h2>
+                <span class="badge badge-muted">From tracks.csv</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-timeline"></canvas>
+              </div>
+              <div id="res-team-section" class="mt-20 hidden">
+                <h3>Team Classification Summary</h3>
+                <div class="team-cards" id="res-team-cards"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-layout mt-24">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Top Players: Distance Traveled</h2>
+                <span class="badge badge-muted" id="res-dist-unit">px</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-distance"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Top Players: Average vs Max Speed</h2>
+                <span class="badge badge-muted" id="res-speed-unit">px/s</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-speed"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mt-24">
+            <div class="panel-header">
+              <div>
+                <h2>Player Tracking Statistics</h2>
+                <p class="panel-sub">Per-ID duration, distance, average/max speed, and team assignment from stats.json</p>
+              </div>
+              <input type="search" id="player-search" class="compact-input" placeholder="Filter by Track ID or Team..." />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Track ID</th>
+                    <th>Team</th>
+                    <th>Frames Seen</th>
+                    <th>Time on Screen (s)</th>
+                    <th id="th-dist">Distance</th>
+                    <th id="th-avg-spd">Avg Speed</th>
+                    <th id="th-max-spd">Max Speed</th>
+                  </tr>
+                </thead>
+                <tbody id="players-stats-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel mt-24">
+            <div class="panel-header">
+              <div>
+                <h2>Spatial Heatmaps</h2>
+                <p class="panel-sub">All-player occupancy density and top individual player movement heatmaps</p>
+              </div>
+            </div>
+            <div class="heatmap-all-wrap" id="heatmap-all-wrap"></div>
+            <div class="heatmap-grid mt-20" id="heatmap-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DOWNLOAD CENTER -->
+      <section class="view" id="view-downloads">
+        <div class="page-head">
+          <div>
+            <h1>Download Center</h1>
+            <p>Download annotated video, structured CSV/JSON analytics, MOTChallenge tracks, and heatmap PNGs.</p>
+          </div>
+          <div class="head-actions">
+            <select id="downloads-job-select" class="compact-select"></select>
+          </div>
+        </div>
+
+        <div id="downloads-empty-state" class="panel empty-state">
+          <h2>No Downloads Available</h2>
+          <p>Complete a video tracking job first to unlock downloadable artifacts.</p>
+        </div>
+
+        <div id="downloads-content" class="hidden">
+          <div class="download-grid" id="primary-downloads-grid"></div>
+
+          <div class="panel mt-24">
+            <div class="panel-header">
+              <h2>Heatmap PNG Images</h2>
+              <span class="badge badge-muted" id="dl-heatmap-count">0 files</span>
+            </div>
+            <div class="heatmap-dl-grid" id="dl-heatmaps-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
